@@ -74,6 +74,7 @@ textarea{min-height:90px}
 .model .en{font-size:20px;font-weight:700}
 .icons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}.icons span{background:var(--card);border-radius:16px;padding:14px 12px;font-size:40px;text-align:center;flex:1 1 110px;line-height:1.2}.icons b{display:block;font-size:16px;margin-top:6px}.icons .ar{background:none;flex:0 0 auto;align-self:center;font-size:28px;color:var(--mute)}
 .spell{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:40px;font-weight:800;margin:14px 0}.spell i{font-style:normal;background:var(--sun);color:#14161c;border-radius:8px;padding:0 4px}
+.zhs{font-size:16px;font-weight:500;color:var(--ink);opacity:.75}.zhm{font-size:20px;margin:0}
 .foot{margin-top:40px;font-size:14px;color:var(--mute);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
 .foot button{appearance:none;background:none;border:0;color:var(--blue2);font:inherit;font-size:14px;cursor:pointer;padding:8px 0;min-height:44px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
@@ -88,7 +89,7 @@ textarea{min-height:90px}
 <div id="toast"></div>
 <script>
 {
-const VERSION='2026-12-16b';
+const VERSION='2026-12-17';
 /* ================= 内容 ================= */
 const SOUNDS='iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə p b t d k g f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r w j'.split(' ');
 const L1={sound:'æ',
@@ -106,6 +107,11 @@ const L1={sound:'æ',
   {q:'What color is your bag?',zh:'你的包是什么颜色？',a:['My bag is black.','It\'s black.'],key:['black']},
   {q:'Is this an apple?',p:'🍎',zh:'这是苹果吗？',a:['Yes, it is.','Yes, it\'s an apple.'],key:['yes','apple']},
   {q:'Do you have a hat?',zh:'你有帽子吗？',a:['Yes, I have a hat.','No, I don\'t.'],key:['yes','no','hat','don']}]};
+const GL={cat:['🐱','猫'],bag:['👜','包'],black:['⬛','黑色'],apple:['🍎','苹果'],hat:['👒','帽子'],map:['🗺️','地图'],bad:['👎','坏的'],bed:['🛏️','床'],man:['👨','一个男人'],men:['👨‍👨‍👦','几个男人'],cut:['✂️','切'],beg:['🙏','求'],hut:['🛖','小屋'],pan:['🍳','平底锅'],pen:['🖊️','笔'],bat:['🦇','蝙蝠'],but:['🔀','但是'],cap:['🧢','鸭舌帽'],cup:['☕','杯子'],sad:['😢','难过'],said:['💬','说了'],ham:['🍖','火腿'],hum:['🎵','哼歌']};
+const AE=new Set(['cat','bag','black','apple','hat','map','bad','man','pan','bat','cap','sad','ham']);
+const EE=new Set(['bed','men','beg','pen','said']);
+const mouthOf=w=>AE.has(w)?'嘴张大，嘴角往两边拉':EE.has(w)?'嘴张小一点，像"诶"':'嘴放松，短短一声"啊"';
+const zh=w=>GL[w]?GL[w][1]:'';const pic=w=>GL[w]?GL[w][0]:'';
 const PLACE=[
  {k:'listen',q:'听一下，是哪个词？',say:'bed',o:['bad','bed']},
  {k:'listen',q:'听一下，是哪个词？',say:'ship',o:['ship','sheep']},
@@ -167,6 +173,10 @@ const micBtn=()=>SR?`<button class="btn sun" data-a="mic">🎙 按下说</button
 
 function mouth(w,h,label,teeth){return `<svg viewBox="0 0 200 150" role="img" aria-label="${label}"><ellipse cx="100" cy="75" rx="${w+14}" ry="${h+14}" fill="#e8838f"/><ellipse cx="100" cy="75" rx="${w}" ry="${h}" fill="#5a1624"/>${teeth?`<rect x="${100-w*0.7}" y="${75-h}" width="${w*1.4}" height="${Math.min(14,h*0.5)}" rx="4" fill="#fff"/>`:''}<ellipse cx="100" cy="${75+h*0.55}" rx="${w*0.55}" ry="${h*0.3}" fill="#c4485c"/></svg>`}
 
+function optHTML(o){return `<button class="opt en" data-a="pick" data-v="${o}"><div style="font-size:36px">${pic(o)}</div>${o}<div class="zhs">${zh(o)}</div></button>`}
+function pairCard(a,b){return `<div class="mouths">${[a,b].map(w=>`<div><div style="font-size:48px">${pic(w)}</div><div class="word en" style="font-size:40px">${w}</div><div class="zhs">${zh(w)}</div>${AE.has(w)?mouth(68,32,'嘴张大',true):mouth(52,18,'嘴张小',true)}<span class="mute">${mouthOf(w)}</span><div><button class="play" data-a="say" data-v="${w}">▶ ${w}</button></div></div>`).join('')}</div>`}
+function why(picked,said){$('#why').innerHTML=`<div class="card"><p>你选了 <b class="en">${picked}</b>（${zh(picked)}），刚才读的是 <b class="en">${said}</b>（${zh(said)}）</p><div class="model"><span><b class="en">${said}</b> ${pic(said)}　${mouthOf(said)}</span><button class="play" data-a="say" data-v="${said}">▶</button></div><div class="model"><span><b class="en">${picked}</b> ${pic(picked)}　${mouthOf(picked)}</span><button class="play" data-a="say" data-v="${picked}">▶</button></div><button class="btn" data-a="wnext">下一题</button></div>`}
+function sayList(arr){if(!TTS)return;TTS.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=Math.min(S.rate,0.8);TTS.speak(u)})}
 /* ================= 流程 ================= */
 let flow=null;
 function run(steps,name){flow={steps,i:0,name};show()}
@@ -228,25 +238,26 @@ A.day1=()=>{let score=0;const steps=[];
 /* ================= 第 1 课 ================= */
 const LESSONS={1:true};
 A.lesson1=()=>{const L=L1;const words=L.words.slice(1,1+Math.max(3,S.perLesson-1));const steps=[];
- steps.push(el=>{el.innerHTML=`<p class="mute">① 先听，不讲规则</p><div class="big">🐱</div><div class="word en">cat</div><div class="center"><button class="play" data-a="say" data-v="cat">▶ 听</button><button class="play s" data-a="slow" data-v="cat">慢一点</button></div><p class="center mute">注意中间的 a</p><button class="btn" data-a="next">听了几遍了</button>`;say('cat')});
+ steps.push(el=>{el.innerHTML=`<p class="mute">① 先听，不讲规则</p><div class="big">🐱</div><div class="word en">cat</div><p class="center zhm">猫</p><div class="center"><button class="play" data-a="say" data-v="cat">▶ 听</button><button class="play s" data-a="slow" data-v="cat">慢一点</button></div><p class="center mute">注意中间的 a</p><button class="btn" data-a="next">听了几遍了</button>`;say('cat')});
  steps.push(el=>{el.innerHTML=`<p class="mute">② 看嘴型，跟着说</p><div class="mouths"><div>${mouth(46,44,'说啊时的嘴',false)}<b>中文"啊"</b><span class="mute">嘴张得圆、竖着开</span></div><div>${mouth(68,32,'这个声音的嘴',true)}<b class="en">cat 里的 a</b><span class="mute">嘴角往两边拉，下巴往下</span></div></div>
   <div class="card center"><b>先说"啊"，再把嘴角往两边拉</b></div>
   <div class="center"><button class="play" data-a="say" data-v="cat">▶ 再听 cat</button></div>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
   A.mic=()=>listen(t=>{const g=norm(t);const h=$('#heard');if(g.includes('cat'))h.innerHTML=`<span class="ok">读对了 ✓</span> 我听到：<b class="en">${esc(t)}</b>`;else{const w=g.find(x=>L.confuse[x]);h.innerHTML=`<span class="no">再试一次</span> 我听到：<b class="en">${esc(t||'（没听到）')}</b><br>${esc(w?L.confuse[w]:'嘴角往两边拉，下巴往下，再说一次。')}`}})});
- steps.push(el=>{el.innerHTML=`<p class="mute">③ 再听几个，听出它们一样的地方</p><div class="opts">${words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:44px">${w.p}</div>${w.w}</button>`).join('')}</div><p class="mute center" style="margin-top:12px">点图听，再挑一个说</p>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
+ steps.push(el=>{el.innerHTML=`<p class="mute">③ 再听几个，听出它们一样的地方</p><div class="opts">${words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:44px">${w.p}</div>${w.w}<div class="zhs">${zh(w.w)}</div></button>`).join('')}</div><p class="mute center" style="margin-top:12px">点图听，再挑一个说</p>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
   A.mic=()=>listen(t=>{const g=norm(t);const hit=words.find(w=>g.includes(w.w));$('#heard').innerHTML=hit?`<span class="ok">✓ ${esc(hit.w)}</span> 读对了`:`我听到：<b class="en">${esc(t||'（没听到）')}</b>，再试一次，嘴角拉开`})});
  let alt=0;
  steps.push(el=>{el.innerHTML=`<p class="mute">④ 我帮你总结</p><div class="card"><div class="sum en">${['cat',...words.slice(0,3).map(w=>w.w)].map(w=>`<span>${w}</span>`).join('<span class="mute">·</span>')}</div><p class="center" style="font-size:26px;margin:10px 0">↓</p><div class="sum"><span>这个声音写成</span><span class="tile en">æ</span></div></div>
   <div class="spell en">${['cat','bag','map'].map(w=>`<span>${w[0]}<i>${w[1]}</i>${w.slice(2)}</span>`).join('')}</div><p class="center"><b>夹在中间的 a，常读这个音</b></p>
   <div id="alt"></div><div class="row"><button class="btn ghost" data-a="alt">没太懂，换个讲法</button><button class="btn" data-a="next">懂了</button></div>`;
   A.alt=()=>{$('#alt').innerHTML=`<div class="card"><b>换个讲法 ${alt%L.alts.length+1}：</b>${esc(L.alts[alt%L.alts.length])}<div style="margin-top:8px"><button class="play s" data-a="say" data-v="bed">▶ bed</button><button class="play" data-a="say" data-v="bad">▶ bad</button><button class="play" data-a="say" data-v="cat">▶ cat</button></div></div>`;alt++}});
+ steps.push(el=>{el.innerHTML=`<p class="mute">⑤ 对比听：只差嘴张多大</p>${pairCard('bad','bed')}<button class="btn sun" data-a="loop" data-v="bad,bed">▶ 来回听 4 遍</button><button class="btn" data-a="next">听出来了，去小测</button>`;A.loop=v=>{const [a,b]=v.split(',');sayList([a,b,a,b])}});
  const pairs=shuffle(L.pairs);let qi=0,right=0;
  steps.push(el=>{const pr=pairs[qi];const w=pr[Math.random()<.5?0:1];
-  el.innerHTML=`<p class="mute">⑤ 小测：听一下，是哪个？（第 ${qi+1} / ${pairs.length} 题）</p><div class="center" style="margin:20px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听一遍</button></div><div class="opts">${shuffle(pr).map(o=>`<button class="opt en" data-a="pick" data-v="${o}">${o}</button>`).join('')}</div>`;say(w);
-  A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w)right++;else b.classList.add('wrong');
-   setTimeout(()=>{qi++;if(qi<pairs.length){show();return}const pass=right>=4;day().quiz1=right;save();
+  el.innerHTML=`<p class="mute">⑥ 小测：听一下，是哪个？（第 ${qi+1} / ${pairs.length} 题）</p><div class="center" style="margin:20px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听一遍</button></div><div class="opts">${shuffle(pr).map(optHTML).join('')}</div><div id="why"></div>`;say(w);
+  const go=()=>{qi++;if(qi<pairs.length){show();return}const pass=right>=4;day().quiz1=right;save();
     $('#st').innerHTML=`<h2>${right} / ${pairs.length}</h2><p>${pass?'过关了！':'还差一点，再来一轮？'}</p>`+(pass?`<button class="btn" data-a="next">最后一步</button>`:`<button class="btn" data-a="retry">再来一轮</button><button class="btn ghost" data-a="next">先这样，去反馈</button>`);
-    A.retry=()=>{qi=0;right=0;pairs.splice(0,pairs.length,...shuffle(L.pairs));show()}},900)}});
+    A.retry=()=>{qi=0;right=0;pairs.splice(0,pairs.length,...shuffle(L.pairs));show()}};
+  A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w){right++;setTimeout(go,900)}else{b.classList.add('wrong');why(v,w);A.wnext=go}}});
  steps.push(el=>feedback(el,'第 1 课',()=>{S.lessons[1]={date:S.lessons[1]?.date||today(),last:today()};if(!S.wall.includes('æ'))S.wall.push('æ');
   const due=addDays(today(),1);['cat',...words.map(w=>w.w)].forEach(w=>{if(!S.reviews.find(r=>r.w===w))S.reviews.push({w,stage:0,due})});day().night=true;save();
   app.innerHTML=`<h2>今晚的做完了 ✓</h2><div class="card center"><span class="tile en">æ</span><p>亮了第一格</p></div><p class="center"><b>去睡吧，明早 9:00 见 🌙</b></p><button class="btn ghost" data-a="home">回首页</button>`}));
@@ -268,16 +279,19 @@ A.morning=()=>{const steps=[];const past=Object.keys(S.days).filter(d=>d<today()
  const fb=last&&last.feedback?last.feedback:[];const issues=[...new Set(fb.flatMap(f=>f.chips))].filter(c=>c!=='都懂了');const note=fb.map(f=>f.note).filter(Boolean).join('；');
  const dueW=S.reviews.filter(r=>r.due<=today()).map(r=>r.w);const pool=dueW.length?dueW:S.reviews.map(r=>r.w);
  const say3=shuffle(L1.words.filter(w=>pool.includes(w.w))).slice(0,3);
- steps.push(el=>{if(!issues.length&&!note){el.innerHTML=`<h2>昨晚都懂了 👍</h2><p class="mute">先热热身</p><div class="center">${L1.words.slice(0,4).map(w=>`<button class="play" data-a="say" data-v="${w.w}">▶ ${w.w}</button>`).join('')}</div><button class="btn" data-a="next">开始</button>`;return}
+ const weak=last&&last.quiz1!=null&&last.quiz1<5;
+ steps.push(el=>{if(!issues.length&&!note&&!weak){el.innerHTML=`<h2>昨晚都懂了 👍</h2><p class="mute">先热热身</p><div class="center">${L1.words.slice(0,4).map(w=>`<button class="play" data-a="say" data-v="${w.w}">▶ ${w.w}</button>`).join('')}</div><button class="btn" data-a="next">开始</button>`;return}
   const parts=[];
   if(issues.includes('发音读不准')||issues.includes('听不懂'))parts.push(`<div class="card"><b>换个讲法：</b>${esc(L1.alts[0])}</div><div class="card">${esc(L1.alts[1])}<div style="margin-top:8px"><button class="play s" data-a="say" data-v="bed">▶ bed</button><button class="play" data-a="say" data-v="bad">▶ bad</button></div></div>`);
+  if(weak||note)parts.push(`<div class="card"><b>昨晚 bad 和 bed 容易听混，再对比一次</b>${pairCard('bad','bed')}<button class="btn sun" data-a="loop" data-v="bad,bed">▶ 来回听 4 遍</button></div>`);A.loop=v=>{const [a,b]=v.split(',');sayList([a,b,a,b])};
   if(issues.includes('讲得太快'))parts.push(`<div class="card"><b>🐢 语速已调慢一档</b></div>`);
   if(issues.includes('词记不住'))parts.push(`<div class="card"><b>看图再记一遍</b><div class="opts">${L1.words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:40px">${w.p}</div>${w.w}</button>`).join('')}</div></div>`);
   if(issues.includes('不知道怎么用'))parts.push(`<div class="card"><b>放进句子里</b>${L1.uses.map(u=>`<div class="model"><span><span class="en">${esc(u[0])}</span><br><span class="mute">${esc(u[1])}</span></span><button class="play" data-a="say" data-v="${esc(u[0])}">▶</button></div>`).join('')}</div>`);
-  el.innerHTML=`<h2>先补一下</h2><p>昨晚你点了：<b>${esc(issues.join('、')||'—')}</b>${note?'<br><span class="mute">'+esc(note)+'</span>':''}</p>${parts.join('')}<button class="btn" data-a="next">好，开始考</button>`});
+  el.innerHTML=`<h2>先补一下</h2><p>${issues.length?'昨晚你点了：<b>'+esc(issues.join('、'))+'</b>':''}${note?'<br><span class="mute">'+esc(note)+'</span>':''}</p>${parts.join('')}<button class="btn" data-a="next">好，开始考</button>`});
  const pairs=shuffle(L1.pairs2);let qi=0,right=0;
- steps.push(el=>{const pr=pairs[qi];const w=pr[Math.random()<.5?0:1];el.innerHTML=`<h3>听一下，是哪个？（${qi+1} / ${pairs.length}）</h3><div class="center" style="margin:16px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听</button></div><div class="opts">${shuffle(pr).map(o=>`<button class="opt en" data-a="pick" data-v="${o}">${o}</button>`).join('')}</div>`;say(w);
-  A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w)right++;else b.classList.add('wrong');setTimeout(()=>{qi++;if(qi<pairs.length)show();else{day().mquiz=right;save();next()}},900)}});
+ steps.push(el=>{const pr=pairs[qi];const w=pr[Math.random()<.5?0:1];el.innerHTML=`<h3>听一下，是哪个？（${qi+1} / ${pairs.length}）</h3><div class="center" style="margin:16px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听</button></div><div class="opts">${shuffle(pr).map(optHTML).join('')}</div><div id="why"></div>`;say(w);
+  const go=()=>{qi++;if(qi<pairs.length)show();else{day().mquiz=right;save();next()}};
+  A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w){right++;setTimeout(go,900)}else{b.classList.add('wrong');why(v,w);A.wnext=go}}});
  let si=0;const res={};
  steps.push(el=>{const it=say3[si];if(!it){next();return}el.innerHTML=`<h3>看图说出来（${si+1} / ${say3.length}）</h3><div class="big">${it.p}</div>${micBtn()}${heardBox}<div class="row"><button class="btn ghost" data-a="say" data-v="${it.w}">听一下</button><button class="btn ghost" data-a="snext">下一个</button></div>`;
   A.mic=()=>listen(t=>{const ok=norm(t).includes(it.w);res[it.w]=ok;$('#heard').innerHTML=ok?`<span class="ok">✓ ${it.w}</span>`:`我听到：<b class="en">${esc(t||'（没听到）')}</b> · 正确是 <b class="en">${it.w}</b>`});
