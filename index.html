@@ -72,6 +72,8 @@ textarea{min-height:90px}
 .tile{background:var(--sun);color:#14161c;border-radius:16px;font-size:54px;font-weight:800;padding:4px 22px;display:inline-block}
 .model{background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .model .en{font-size:20px;font-weight:700}
+.icons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}.icons span{background:var(--card);border-radius:16px;padding:14px 12px;font-size:40px;text-align:center;flex:1 1 110px;line-height:1.2}.icons b{display:block;font-size:16px;margin-top:6px}.icons .ar{background:none;flex:0 0 auto;align-self:center;font-size:28px;color:var(--mute)}
+.spell{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:40px;font-weight:800;margin:14px 0}.spell i{font-style:normal;background:var(--sun);color:#14161c;border-radius:8px;padding:0 4px}
 .foot{margin-top:40px;font-size:14px;color:var(--mute);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
 .foot button{appearance:none;background:none;border:0;color:var(--blue2);font:inherit;font-size:14px;cursor:pointer;padding:8px 0;min-height:44px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
@@ -86,7 +88,7 @@ textarea{min-height:90px}
 <div id="toast"></div>
 <script>
 {
-const VERSION='2026-12-16';
+const VERSION='2026-12-16b';
 /* ================= 内容 ================= */
 const SOUNDS='iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə eɪ aɪ ɔɪ aʊ əʊ ɪə eə ʊə p b t d k g f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r w j'.split(' ');
 const L1={sound:'æ',
@@ -95,9 +97,9 @@ const L1={sound:'æ',
  pairs2:[['pan','pen'],['bat','but'],['cap','cup'],['sad','said'],['ham','hum']],
  confuse:{cut:'嘴张得不够开。先说"啊"，再把嘴角往两边拉。',kit:'嘴太扁了，下巴要往下放。',kate:'不要拖成"诶"，短短一下就收。',bed:'嘴张得不够大，下巴再往下一点。',beg:'嘴张得不够大，下巴再往下一点。',hut:'嘴张得不够开，嘴角往两边拉。',cot:'嘴太圆了，嘴角往两边拉开。'},
  alts:[
-  '照镜子说 cat：上下牙之间张开到能放进一根手指那么宽，嘴角像微笑一样往两边拉。张得不够大，就会变成别的音。',
-  '用对比来找：先说 bed（嘴张得小），再说 bad（嘴张得大）。两个词只差嘴张多大。来回说三遍，感觉下巴一下往下掉。',
-  '先说中文"哎"，然后保持嘴角往两边拉，把下巴再往下放一截，声音短短一下就收住，就是 cat 中间那个音。'],
+  '照镜子：上下牙张开一指宽，嘴角往两边拉',
+  '先说 bed（嘴小），再说 bad（嘴大），来回三遍',
+  '说"哎"，再把下巴往下放一截'],
  uses:[['I have a black cat.','我有一只黑猫。'],['My bag is black.','我的包是黑色的。'],['An apple, please.','请给我一个苹果。']],
  scenes:[
   {q:'Do you have a cat?',zh:'你有猫吗？',a:['Yes, I have a cat.','No, I don\'t.'],key:['yes','no','cat','don']},
@@ -182,13 +184,13 @@ function home(){flow=null;window.scrollTo(0,0);const isAM=new Date().getHours()<
  const learned=Object.keys(S.lessons).length;const lastDay=Object.values(S.lessons).map(x=>x.date).sort().pop();
  const mDone=day().morning,nDone=day().night;const canMorning=lastDay&&lastDay<today();const nextLesson=learned+1;
  let main;
- if(!S.placement)main=`<h2>第 1 天，从一个声音开始</h2><p>先做一个 5 分钟的小测，看看你现在在哪；再学第一个声音。全程点按钮、听、跟着说，不用写字。</p><button class="btn" data-a="day1">开始第一天（约 25 分钟）</button>`;
- else if(isAM&&canMorning&&!mDone)main=`<h2>早上好，先考考自己</h2><p>睡了一觉，昨晚学的现在复习最有用。补一下没懂的、小测、开口说几句。</p><button class="btn" data-a="morning">开始早上的复盘</button>`;
+ if(!S.placement)main=`<h2>第 1 天，从一个声音开始</h2><div class="icons"><span>📝<b>小测</b></span><span class="ar">→</span><span>👄<b>第一个声音</b></span></div><button class="btn" data-a="day1">开始（约 25 分钟）</button>`;
+ else if(isAM&&canMorning&&!mDone)main=`<h2>早上好，先考考自己</h2><button class="btn" data-a="morning">开始早上的复盘</button>`;
  else if(!isAM&&!nDone&&nextLesson===1)main=`<h2>今晚学第 1 课</h2><button class="btn" data-a="lesson1">开始</button>`;
- else if(!isAM&&!nDone&&!LESSONS[nextLesson])main=`<h2>第 ${nextLesson} 课还在写</h2><p>先点下面"复制反馈发给 Claude"，把这几天的反馈发过去，下一课会照着你的反馈写。</p>`;
- else if(nDone)main=`<h2>今晚的做完了 ✓</h2><p>去睡吧，睡觉时大脑会帮你把今天学的留下来。明早 9:00 见。</p>`;
- else if(mDone)main=`<h2>早上的做完了 ✓</h2><p>晚上 22:00 再见，那时学新的。</p>`;
- else main=`<h2>${isAM?'上午':'晚上'}好</h2><p>${canMorning?'早上 9:00 做复盘。':'今晚 22:00 学新的，明早 9:00 复盘。'}</p>`;
+ else if(!isAM&&!nDone&&!LESSONS[nextLesson])main=`<h2>第 ${nextLesson} 课还在写</h2><p>先把反馈发给 Claude 👇</p>`;
+ else if(nDone)main=`<h2>今晚的做完了 ✓</h2><p>去睡吧，明早 9:00 见 🌙</p>`;
+ else if(mDone)main=`<h2>早上的做完了 ✓</h2><p>晚上 22:00 见</p>`;
+ else main=`<h2>${isAM?'上午':'晚上'}好</h2><p>${canMorning?'早上 9:00 复盘':'晚上 22:00 学新的'}</p>`;
  const extra=[];
  if(S.lessons[1])extra.push(`<button class="btn ghost" data-a="lesson1">再学一遍第 1 课</button>`);
  if(S.lessons[1]&&!mDone&&!(isAM&&canMorning))extra.push(`<button class="btn ghost" data-a="morning">先试试早上的复盘</button>`);
@@ -196,18 +198,18 @@ function home(){flow=null;window.scrollTo(0,0);const isAM=new Date().getHours()<
  app.innerHTML=`<p class="mute">第 ${dayNo()} 天 · ${today()}</p>${main}
  <div class="sess" style="margin-top:20px"><div class="card"><span class="tag ${isAM?'now':''}">早上 9:00</span><b>复盘 + 开口</b><span class="mute">${mDone?'今天已完成 ✓':'约 40 分钟'}</span></div>
  <div class="card"><span class="tag ${!isAM?'now':''}">晚上 22:00</span><b>学新的</b><span class="mute">${nDone?'今天已完成 ✓':'约 50 分钟'}</span></div></div>
- <div class="card"><b style="font-size:20px">声音墙</b> <span class="mute">学会一个，亮一个（${S.wall.length} / ${SOUNDS.length}）</span>
+ <div class="card"><b style="font-size:20px">声音墙</b> <span class="mute">${S.wall.length} / ${SOUNDS.length}</span>
  <div class="wall en">${SOUNDS.map(s=>`<span class="${S.wall.includes(s)?'on':''}">${esc(s)}</span>`).join('')}</div></div>
  ${extra.join('')}
  ${installTip()}
  <div class="foot"><span>${S.placement?'起点：'+esc(S.placement.label):''}</span><button data-a="export">复制进度</button><button data-a="import">导入进度</button><span>进度存在这台设备上 · 版本 ${VERSION}</span></div>`}
 function installTip(){const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return '';
  const ios=/iPhone|iPad/.test(navigator.userAgent);
- return `<div class="card"><b>放到桌面当 App 用</b><p class="mute">${ios?'用 Safari 打开，点底部"分享"按钮 → "添加到主屏幕"。':'电脑 Chrome：地址栏右边的安装图标，或菜单 → "投放、保存和分享" → "将网页作为应用安装"。安卓：菜单 → "添加到主屏幕"。'}</p></div>`}
+ return `<div class="card"><b>📲 放到桌面</b> <span class="mute">${ios?'分享 → 添加到主屏幕':'菜单 → 安装 / 添加到主屏幕'}</span></div>`}
 
 /* ================= 第一天：小测 ================= */
 A.day1=()=>{let score=0;const steps=[];
- steps.push(el=>{el.innerHTML=`<h2>先测一下，不算分</h2><p>10 道小题：听 3 道、看图 4 道、听句子 2 道、说 1 句。不会就猜，这是用来决定每课讲多慢、放几个词的。</p><p class="mute">把声音打开（iPhone 侧边的静音键要拨开）。第一次按麦克风会问能不能用，点允许。</p><button class="btn" data-a="next">开始</button>`});
+ steps.push(el=>{el.innerHTML=`<h2>先测一下，不算分</h2><div class="icons"><span>👂<b>听 3 题</b></span><span>🖼<b>看图 4 题</b></span><span>💬<b>听句子 2 题</b></span><span>🎙<b>说 1 句</b></span></div><p class="center"><b>不会就猜</b></p><p class="center mute">🔊 打开声音 · 🎙 点允许</p><button class="btn" data-a="next">开始</button>`});
  PLACE.forEach(q=>steps.push(el=>{
   if(q.k==='speak'){el.innerHTML=`<h3>${q.q}</h3><div class="word en">${esc(q.t)}</div><div class="center"><button class="play" data-a="say" data-v="${esc(q.t)}">▶ 先听一遍</button></div>${micBtn()}${heardBox}<button class="btn ghost" data-a="pskip">跳过</button>`;
    A.mic=()=>listen(t=>{const want=norm(q.t),got=norm(t);const hit=want.filter(w=>got.includes(w)).length;$('#heard').innerHTML=`我听到：<b class="en">${esc(t||'（没听到）')}</b> · 对上 ${hit} / ${want.length} 个词`;if(t){if(hit>=3)score++;setTimeout(finish,1600)}});
@@ -220,22 +222,22 @@ A.day1=()=>{let score=0;const steps=[];
   if(q.say)say(q.say)}));
  function finish(){let label,rate,per;if(score<=4){label='从最慢开始';rate=0.75;per=4}else if(score<=7){label='稍慢一点';rate=0.85;per=5}else{label='正常速度';rate=0.95;per=6}
   S.placement={score,label,date:today()};S.rate=rate;S.perLesson=per;S.start=S.start||today();save();
-  app.innerHTML=`<h2>测完了：${score} / 10</h2><div class="card"><p><b>接下来这样教你：</b>${esc(label)}，每课放 ${per} 个新词。</p><p class="mute">这只是起点。你每天点的"没懂 / 太快"会继续调它。</p></div><button class="btn" data-a="lesson1">学第 1 课：第一个声音</button>`}
+  app.innerHTML=`<h2>测完了：${score} / 10</h2><div class="card center"><b>${esc(label)} · 每课 ${per} 个词</b></div><button class="btn" data-a="lesson1">学第 1 课：第一个声音</button>`}
  run(steps,'第一天 · 小测')};
 
 /* ================= 第 1 课 ================= */
 const LESSONS={1:true};
 A.lesson1=()=>{const L=L1;const words=L.words.slice(1,1+Math.max(3,S.perLesson-1));const steps=[];
- steps.push(el=>{el.innerHTML=`<p class="mute">① 先听，不讲规则</p><div class="big">🐱</div><div class="word en">cat</div><div class="center"><button class="play" data-a="say" data-v="cat">▶ 听</button><button class="play s" data-a="slow" data-v="cat">慢一点</button></div><p class="center mute">多点几遍，注意中间那个"a"的声音。</p><button class="btn" data-a="next">听了几遍了</button>`;say('cat')});
+ steps.push(el=>{el.innerHTML=`<p class="mute">① 先听，不讲规则</p><div class="big">🐱</div><div class="word en">cat</div><div class="center"><button class="play" data-a="say" data-v="cat">▶ 听</button><button class="play s" data-a="slow" data-v="cat">慢一点</button></div><p class="center mute">注意中间的 a</p><button class="btn" data-a="next">听了几遍了</button>`;say('cat')});
  steps.push(el=>{el.innerHTML=`<p class="mute">② 看嘴型，跟着说</p><div class="mouths"><div>${mouth(46,44,'说啊时的嘴',false)}<b>中文"啊"</b><span class="mute">嘴张得圆、竖着开</span></div><div>${mouth(68,32,'这个声音的嘴',true)}<b class="en">cat 里的 a</b><span class="mute">嘴角往两边拉，下巴往下</span></div></div>
-  <div class="card"><b>怎么做：</b>先张嘴说"啊"，然后嘴角往两边拉开，像要笑，下巴别收回来。比"啊"扁，比"诶"开。</div>
+  <div class="card center"><b>先说"啊"，再把嘴角往两边拉</b></div>
   <div class="center"><button class="play" data-a="say" data-v="cat">▶ 再听 cat</button></div>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
   A.mic=()=>listen(t=>{const g=norm(t);const h=$('#heard');if(g.includes('cat'))h.innerHTML=`<span class="ok">读对了 ✓</span> 我听到：<b class="en">${esc(t)}</b>`;else{const w=g.find(x=>L.confuse[x]);h.innerHTML=`<span class="no">再试一次</span> 我听到：<b class="en">${esc(t||'（没听到）')}</b><br>${esc(w?L.confuse[w]:'嘴角往两边拉，下巴往下，再说一次。')}`}})});
- steps.push(el=>{el.innerHTML=`<p class="mute">③ 再听几个，听出它们一样的地方</p><div class="opts">${words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:44px">${w.p}</div>${w.w}</button>`).join('')}</div><p class="mute center" style="margin-top:12px">每个点一下听，再挑一个按麦克风说。</p>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
+ steps.push(el=>{el.innerHTML=`<p class="mute">③ 再听几个，听出它们一样的地方</p><div class="opts">${words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:44px">${w.p}</div>${w.w}</button>`).join('')}</div><p class="mute center" style="margin-top:12px">点图听，再挑一个说</p>${micBtn()}${heardBox}<button class="btn ghost" data-a="next">下一步</button>`;
   A.mic=()=>listen(t=>{const g=norm(t);const hit=words.find(w=>g.includes(w.w));$('#heard').innerHTML=hit?`<span class="ok">✓ ${esc(hit.w)}</span> 读对了`:`我听到：<b class="en">${esc(t||'（没听到）')}</b>，再试一次，嘴角拉开`})});
  let alt=0;
  steps.push(el=>{el.innerHTML=`<p class="mute">④ 我帮你总结</p><div class="card"><div class="sum en">${['cat',...words.slice(0,3).map(w=>w.w)].map(w=>`<span>${w}</span>`).join('<span class="mute">·</span>')}</div><p class="center" style="font-size:26px;margin:10px 0">↓</p><div class="sum"><span>这个声音写成</span><span class="tile en">æ</span></div></div>
-  <p>这几个词里，嘴角拉开的那个"a"是同一个声音。拼写上，夹在两个字母中间的 a 经常这样读：c-<b>a</b>-t、b-<b>a</b>-g、m-<b>a</b>-p。</p><p class="mute">"经常"不是"总是"，以后遇到不一样的我会单独讲。</p>
+  <div class="spell en">${['cat','bag','map'].map(w=>`<span>${w[0]}<i>${w[1]}</i>${w.slice(2)}</span>`).join('')}</div><p class="center"><b>夹在中间的 a，常读这个音</b></p>
   <div id="alt"></div><div class="row"><button class="btn ghost" data-a="alt">没太懂，换个讲法</button><button class="btn" data-a="next">懂了</button></div>`;
   A.alt=()=>{$('#alt').innerHTML=`<div class="card"><b>换个讲法 ${alt%L.alts.length+1}：</b>${esc(L.alts[alt%L.alts.length])}<div style="margin-top:8px"><button class="play s" data-a="say" data-v="bed">▶ bed</button><button class="play" data-a="say" data-v="bad">▶ bad</button><button class="play" data-a="say" data-v="cat">▶ cat</button></div></div>`;alt++}});
  const pairs=shuffle(L.pairs);let qi=0,right=0;
@@ -243,16 +245,16 @@ A.lesson1=()=>{const L=L1;const words=L.words.slice(1,1+Math.max(3,S.perLesson-1
   el.innerHTML=`<p class="mute">⑤ 小测：听一下，是哪个？（第 ${qi+1} / ${pairs.length} 题）</p><div class="center" style="margin:20px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听一遍</button></div><div class="opts">${shuffle(pr).map(o=>`<button class="opt en" data-a="pick" data-v="${o}">${o}</button>`).join('')}</div>`;say(w);
   A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w)right++;else b.classList.add('wrong');
    setTimeout(()=>{qi++;if(qi<pairs.length){show();return}const pass=right>=4;day().quiz1=right;save();
-    $('#st').innerHTML=`<h2>${right} / ${pairs.length}</h2><p>${pass?'过关了！这个声音你已经能听出来了。':'还差一点。很像的声音一开始都难分，再来一轮，或者回上一步看换个讲法。'}</p>`+(pass?`<button class="btn" data-a="next">最后一步</button>`:`<button class="btn" data-a="retry">再来一轮</button><button class="btn ghost" data-a="next">先这样，去反馈</button>`);
+    $('#st').innerHTML=`<h2>${right} / ${pairs.length}</h2><p>${pass?'过关了！':'还差一点，再来一轮？'}</p>`+(pass?`<button class="btn" data-a="next">最后一步</button>`:`<button class="btn" data-a="retry">再来一轮</button><button class="btn ghost" data-a="next">先这样，去反馈</button>`);
     A.retry=()=>{qi=0;right=0;pairs.splice(0,pairs.length,...shuffle(L.pairs));show()}},900)}});
  steps.push(el=>feedback(el,'第 1 课',()=>{S.lessons[1]={date:S.lessons[1]?.date||today(),last:today()};if(!S.wall.includes('æ'))S.wall.push('æ');
   const due=addDays(today(),1);['cat',...words.map(w=>w.w)].forEach(w=>{if(!S.reviews.find(r=>r.w===w))S.reviews.push({w,stage:0,due})});day().night=true;save();
-  app.innerHTML=`<h2>今晚的做完了 ✓</h2><div class="card center"><span class="tile en">æ</span><p>声音墙亮了第一格。</p></div><p>今晚别再刷新的内容了，睡眠会帮你把这个声音留下来。</p><p><b>明早 9:00：</b>先补你没懂的，再考考自己，最后用今晚的词开口说几句。</p><button class="btn ghost" data-a="home">回首页</button>`}));
+  app.innerHTML=`<h2>今晚的做完了 ✓</h2><div class="card center"><span class="tile en">æ</span><p>亮了第一格</p></div><p class="center"><b>去睡吧，明早 9:00 见 🌙</b></p><button class="btn ghost" data-a="home">回首页</button>`}));
  run(steps,'第 1 课 · 第一个声音')};
 
 /* ================= 反馈 ================= */
 function feedback(el,what,done){const sel=new Set();
- el.innerHTML=`<h2>今天哪里没搞懂？</h2><p>点一下就行，可以多选。明天会先换个讲法把这些补上。</p><div class="chips">${CHIPS.map(c=>`<button class="chip" data-a="chip" data-v="${c}">${c}</button>`).join('')}</div><textarea id="note" placeholder="想多说一句也可以（不写也行）"></textarea><button class="btn" data-a="fbdone">完成</button>`;
+ el.innerHTML=`<h2>哪里没搞懂？</h2><p class="mute">可以多选</p><div class="chips">${CHIPS.map(c=>`<button class="chip" data-a="chip" data-v="${c}">${c}</button>`).join('')}</div><textarea id="note" placeholder="想说就写（可不写）"></textarea><button class="btn" data-a="fbdone">完成</button>`;
  A.chip=(v,b)=>{if(sel.has(v)){sel.delete(v);b.classList.remove('on')}else{sel.add(v);b.classList.add('on')}};
  A.fbdone=()=>{const d=day();(d.feedback=d.feedback||[]).push({what,chips:[...sel],note:$('#note').value.trim(),at:new Date().toISOString()});
   if(sel.has('讲得太快'))S.rate=Math.max(0.65,+(S.rate-0.1).toFixed(2));save();done()}}
@@ -266,28 +268,28 @@ A.morning=()=>{const steps=[];const past=Object.keys(S.days).filter(d=>d<today()
  const fb=last&&last.feedback?last.feedback:[];const issues=[...new Set(fb.flatMap(f=>f.chips))].filter(c=>c!=='都懂了');const note=fb.map(f=>f.note).filter(Boolean).join('；');
  const dueW=S.reviews.filter(r=>r.due<=today()).map(r=>r.w);const pool=dueW.length?dueW:S.reviews.map(r=>r.w);
  const say3=shuffle(L1.words.filter(w=>pool.includes(w.w))).slice(0,3);
- steps.push(el=>{if(!issues.length&&!note){el.innerHTML=`<h2>昨晚你说都懂了</h2><p>那直接开始考自己。先听一遍昨晚的词热热身：</p><div class="center">${L1.words.slice(0,4).map(w=>`<button class="play" data-a="say" data-v="${w.w}">▶ ${w.w}</button>`).join('')}</div><button class="btn" data-a="next">开始</button>`;return}
+ steps.push(el=>{if(!issues.length&&!note){el.innerHTML=`<h2>昨晚都懂了 👍</h2><p class="mute">先热热身</p><div class="center">${L1.words.slice(0,4).map(w=>`<button class="play" data-a="say" data-v="${w.w}">▶ ${w.w}</button>`).join('')}</div><button class="btn" data-a="next">开始</button>`;return}
   const parts=[];
   if(issues.includes('发音读不准')||issues.includes('听不懂'))parts.push(`<div class="card"><b>换个讲法：</b>${esc(L1.alts[0])}</div><div class="card">${esc(L1.alts[1])}<div style="margin-top:8px"><button class="play s" data-a="say" data-v="bed">▶ bed</button><button class="play" data-a="say" data-v="bad">▶ bad</button></div></div>`);
-  if(issues.includes('讲得太快'))parts.push(`<div class="card"><b>已经调慢了：</b>以后读给你听的语速从这次开始慢一档。</div>`);
-  if(issues.includes('词记不住'))parts.push(`<div class="card"><b>看图再记一遍：</b><div class="opts">${L1.words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:40px">${w.p}</div>${w.w}</button>`).join('')}</div></div>`);
-  if(issues.includes('不知道怎么用'))parts.push(`<div class="card"><b>放进句子里：</b>${L1.uses.map(u=>`<div class="model"><span><span class="en">${esc(u[0])}</span><br><span class="mute">${esc(u[1])}</span></span><button class="play" data-a="say" data-v="${esc(u[0])}">▶</button></div>`).join('')}</div>`);
-  el.innerHTML=`<h2>先补一下</h2><p>昨晚你点了：<b>${esc(issues.join('、')||'—')}</b>${note?'<br>你写的：'+esc(note):''}</p>${parts.join('')}<button class="btn" data-a="next">好，开始考</button>`});
+  if(issues.includes('讲得太快'))parts.push(`<div class="card"><b>🐢 语速已调慢一档</b></div>`);
+  if(issues.includes('词记不住'))parts.push(`<div class="card"><b>看图再记一遍</b><div class="opts">${L1.words.map(w=>`<button class="opt en" data-a="say" data-v="${w.w}"><div style="font-size:40px">${w.p}</div>${w.w}</button>`).join('')}</div></div>`);
+  if(issues.includes('不知道怎么用'))parts.push(`<div class="card"><b>放进句子里</b>${L1.uses.map(u=>`<div class="model"><span><span class="en">${esc(u[0])}</span><br><span class="mute">${esc(u[1])}</span></span><button class="play" data-a="say" data-v="${esc(u[0])}">▶</button></div>`).join('')}</div>`);
+  el.innerHTML=`<h2>先补一下</h2><p>昨晚你点了：<b>${esc(issues.join('、')||'—')}</b>${note?'<br><span class="mute">'+esc(note)+'</span>':''}</p>${parts.join('')}<button class="btn" data-a="next">好，开始考</button>`});
  const pairs=shuffle(L1.pairs2);let qi=0,right=0;
- steps.push(el=>{const pr=pairs[qi];const w=pr[Math.random()<.5?0:1];el.innerHTML=`<h3>听一下，是哪个？（${qi+1} / ${pairs.length}）</h3><p class="mute">昨晚没见过的词，看你能不能自己分出来。</p><div class="center" style="margin:16px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听</button></div><div class="opts">${shuffle(pr).map(o=>`<button class="opt en" data-a="pick" data-v="${o}">${o}</button>`).join('')}</div>`;say(w);
+ steps.push(el=>{const pr=pairs[qi];const w=pr[Math.random()<.5?0:1];el.innerHTML=`<h3>听一下，是哪个？（${qi+1} / ${pairs.length}）</h3><div class="center" style="margin:16px 0"><button class="play" data-a="say" data-v="${w}">▶ 再听</button></div><div class="opts">${shuffle(pr).map(o=>`<button class="opt en" data-a="pick" data-v="${o}">${o}</button>`).join('')}</div>`;say(w);
   A.pick=(v,b)=>{document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===w)x.classList.add('right')});if(v===w)right++;else b.classList.add('wrong');setTimeout(()=>{qi++;if(qi<pairs.length)show();else{day().mquiz=right;save();next()}},900)}});
  let si=0;const res={};
- steps.push(el=>{const it=say3[si];if(!it){next();return}el.innerHTML=`<h3>看图说出来（${si+1} / ${say3.length}）</h3><p class="mute">先自己想，说不出来再点"听一下"。</p><div class="big">${it.p}</div>${micBtn()}${heardBox}<div class="row"><button class="btn ghost" data-a="say" data-v="${it.w}">听一下</button><button class="btn ghost" data-a="snext">下一个</button></div>`;
+ steps.push(el=>{const it=say3[si];if(!it){next();return}el.innerHTML=`<h3>看图说出来（${si+1} / ${say3.length}）</h3><div class="big">${it.p}</div>${micBtn()}${heardBox}<div class="row"><button class="btn ghost" data-a="say" data-v="${it.w}">听一下</button><button class="btn ghost" data-a="snext">下一个</button></div>`;
   A.mic=()=>listen(t=>{const ok=norm(t).includes(it.w);res[it.w]=ok;$('#heard').innerHTML=ok?`<span class="ok">✓ ${it.w}</span>`:`我听到：<b class="en">${esc(t||'（没听到）')}</b> · 正确是 <b class="en">${it.w}</b>`});
   A.snext=()=>{if(!(it.w in res))res[it.w]=!SR;si++;if(si<say3.length)show();else{day().say=Object.values(res).filter(Boolean).length+'/'+say3.length;save();next()}}});
  const sc=L1.scenes;let ci=0;
- steps.push(el=>{const s=sc[ci];el.innerHTML=`<h2>开口说（${ci+1} / ${sc.length}）</h2><p class="mute">有人这样问你，你用英文回一句。说不全也没关系。</p><div class="card">${s.p?`<div class="big" style="font-size:60px">${s.p}</div>`:''}<div class="word en" style="font-size:32px">${esc(s.q)}</div><p class="center mute">${esc(s.zh)}</p><div class="center"><button class="play" data-a="say" data-v="${esc(s.q)}">▶ 听</button><button class="play s" data-a="slow" data-v="${esc(s.q)}">慢一点</button></div></div>${micBtn()}${heardBox}<div id="ans"></div><div class="row"><button class="btn ghost" data-a="reveal">看看可以怎么答</button><button class="btn ghost" data-a="cnext">下一个</button></div>`;say(s.q);
-  const reveal=()=>{$('#ans').innerHTML=`<div class="card"><b>可以这样答：</b>${s.a.map(a=>`<div class="model"><span class="en">${esc(a)}</span><button class="play" data-a="say" data-v="${esc(a)}">▶</button></div>`).join('')}<p class="mute">点 ▶ 听，再按麦克风跟着说一遍。</p></div>`};
+ steps.push(el=>{const s=sc[ci];el.innerHTML=`<h2>开口说（${ci+1} / ${sc.length}）</h2><p class="mute">用英文回一句</p><div class="card">${s.p?`<div class="big" style="font-size:60px">${s.p}</div>`:''}<div class="word en" style="font-size:32px">${esc(s.q)}</div><p class="center mute">${esc(s.zh)}</p><div class="center"><button class="play" data-a="say" data-v="${esc(s.q)}">▶ 听</button><button class="play s" data-a="slow" data-v="${esc(s.q)}">慢一点</button></div></div>${micBtn()}${heardBox}<div id="ans"></div><div class="row"><button class="btn ghost" data-a="reveal">看看可以怎么答</button><button class="btn ghost" data-a="cnext">下一个</button></div>`;say(s.q);
+  const reveal=()=>{$('#ans').innerHTML=`<div class="card"><b>可以这样答</b>${s.a.map(a=>`<div class="model"><span class="en">${esc(a)}</span><button class="play" data-a="say" data-v="${esc(a)}">▶</button></div>`).join('')}</div>`};
   A.reveal=reveal;
   A.mic=()=>listen(t=>{const g=norm(t);const ok=s.key.some(k=>g.some(x=>x.startsWith(k)));$('#heard').innerHTML=ok?`<span class="ok">✓ 说得好</span> 我听到：<b class="en">${esc(t)}</b>`:`我听到：<b class="en">${esc(t||'（没听到）')}</b>`;if(!ok)reveal()});
   A.cnext=()=>{ci++;if(ci<sc.length)show();else next()}});
  steps.push(el=>feedback(el,'早上复盘',()=>{S.reviews.forEach(r=>{if(r.due<=today()){const ok=res[r.w]!==false;r.stage=ok?Math.min(r.stage+1,3):0;r.due=addDays(today(),[1,3,7,14][r.stage])}});day().morning=true;save();
-  app.innerHTML=`<h2>早上的做完了 ✓</h2><p>听辨 ${right} / ${pairs.length}。说对的词会隔几天再回来，没说对的明天再来。</p><p><b>今晚 22:00</b> 学新的。</p><button class="btn ghost" data-a="copyfb">复制反馈发给 Claude</button><button class="btn ghost" data-a="home">回首页</button>`}));
+  app.innerHTML=`<h2>早上的做完了 ✓</h2><p class="center"><b>听辨 ${right} / ${pairs.length} · 晚上 22:00 见</b></p><button class="btn ghost" data-a="copyfb">复制反馈发给 Claude</button><button class="btn ghost" data-a="home">回首页</button>`}));
  run(steps,'早上 · 复盘')};
 
 /* ================= 进度搬家 ================= */
